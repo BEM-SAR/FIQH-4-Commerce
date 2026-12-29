@@ -1,0 +1,1115 @@
+html_content = r"""<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E-Book — Jurisprudence des Transactions (Fiqh al-Mu'âmalât)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
+
+  :root {
+    --bg-desk: #1e1916;
+    --paper-bg: #fbf7ef;
+    --paper-edge: #efe6d5;
+    --ink: #2b231d;
+    --ink-muted: #66584c;
+    --accent: #1d4e3f;
+    --accent-light: #e8f1ee;
+    --gold: #a67c37;
+    --gold-light: #f6eedc;
+    --border-soft: #dfd3be;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: radial-gradient(circle at top, #2e2621 0%, #171310 100%);
+    color: var(--ink);
+    font-family: 'Lora', Georgia, serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px 12px 28px;
+    overflow-x: hidden;
+  }
+
+  /* Top Control Bar */
+  .toolbar {
+    width: 100%;
+    max-width: 780px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: rgba(255, 250, 240, 0.08);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 245, 225, 0.14);
+    border-radius: 14px;
+    padding: 10px 16px;
+    margin-bottom: 18px;
+    color: #f3eadb;
+  }
+
+  .toolbar-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toolbar-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    background: rgba(255, 248, 232, 0.12);
+    color: #f7efe2;
+    border: 1px solid rgba(255, 240, 210, 0.22);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-family: 'Lora', serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #fff;
+  }
+
+  .btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .btn-active {
+    background: var(--accent);
+    border-color: #2f755f;
+  }
+
+  .page-indicator {
+    font-size: 0.85rem;
+    color: #e2d5be;
+    min-width: 72px;
+    text-align: center;
+  }
+
+  /* Book Stage */
+  .book-stage {
+    width: 100%;
+    max-width: 780px;
+    perspective: 2000px;
+    position: relative;
+  }
+
+  .book-shell {
+    position: relative;
+    width: 100%;
+    min-height: 760px;
+    border-radius: 10px 10px 16px 16px;
+    box-shadow:
+      0 26px 55px rgba(0, 0, 0, 0.55),
+      0 4px 0 #d8ccb6,
+      0 8px 0 #c6b89e,
+      0 12px 0 #b4a487;
+    background: var(--paper-bg);
+    overflow: hidden;
+  }
+
+  /* Top binding / spiral spine effect for vertical flip */
+  .vertical-spine {
+    height: 18px;
+    background: linear-gradient(180deg, #1b3d32 0%, #122a22 100%);
+    border-bottom: 2px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 0 24px;
+    position: relative;
+    z-index: 20;
+  }
+
+  .spine-ring {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #f1d38e, #9c722d);
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.45);
+  }
+
+  /* Pages wrapper */
+  .pages-container {
+    position: relative;
+    width: 100%;
+    min-height: 742px;
+    transform-style: preserve-3d;
+  }
+
+  .page {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, rgba(166,124,55,0.06) 0%, rgba(251,247,239,0) 60px),
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 31px,
+        rgba(140, 120, 95, 0.03) 32px
+      ),
+      var(--paper-bg);
+    padding: 36px 46px 52px;
+    overflow-y: auto;
+    transform-origin: top center;
+    backface-visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transform: rotateX(-95deg);
+    transition: transform 0.65s cubic-bezier(0.25, 0.85, 0.35, 1), opacity 0.45s ease;
+    box-shadow: inset 0 12px 24px rgba(45, 32, 18, 0.06);
+  }
+
+  .page.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: rotateX(0deg);
+    z-index: 10;
+  }
+
+  .page.flipped-up {
+    opacity: 0;
+    transform: rotateX(95deg);
+    z-index: 5;
+  }
+
+  /* Decorative corner marks */
+  .page-inner {
+    border: 1px solid var(--border-soft);
+    border-radius: 6px;
+    padding: 28px 32px;
+    min-height: 640px;
+    position: relative;
+    background: rgba(255, 253, 248, 0.55);
+  }
+
+  .page-footer {
+    position: absolute;
+    bottom: 14px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+    letter-spacing: 0.8px;
+    font-family: 'Cormorant Garamond', serif;
+  }
+
+  /* Cover Page */
+  .cover-page {
+    background:
+      radial-gradient(circle at center, #235948 0%, #14352a 100%);
+    color: #f6eedc;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 40px;
+  }
+
+  .cover-frame {
+    border: 2px solid var(--gold);
+    outline: 1px solid rgba(166, 124, 55, 0.45);
+    outline-offset: -10px;
+    border-radius: 8px;
+    padding: 58px 40px;
+    width: 100%;
+    height: 100%;
+    min-height: 620px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: rgba(10, 28, 22, 0.25);
+  }
+
+  .cover-ornament {
+    color: #e3c27d;
+    font-size: 1.5rem;
+    letter-spacing: 10px;
+    margin-bottom: 18px;
+  }
+
+  .cover-ar {
+    font-family: 'Amiri', serif;
+    font-size: 2.3rem;
+    color: #f2d89b;
+    direction: rtl;
+    margin-bottom: 16px;
+    line-height: 1.4;
+  }
+
+  .cover-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.7rem;
+    font-weight: 700;
+    line-height: 1.18;
+    margin-bottom: 14px;
+    color: #ffffff;
+  }
+
+  .cover-subtitle {
+    font-size: 1.05rem;
+    color: #dfd4be;
+    max-width: 520px;
+    line-height: 1.6;
+    margin-bottom: 34px;
+  }
+
+  .cover-btn {
+    background: var(--gold);
+    color: #fff;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 30px;
+    font-family: 'Lora', serif;
+    font-size: 0.95rem;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+
+  .cover-btn:hover {
+    background: #be9042;
+    transform: translateY(-2px);
+  }
+
+  /* Typography */
+  h1, h2, h3 {
+    font-family: 'Cormorant Garamond', serif;
+    color: var(--accent);
+    line-height: 1.25;
+  }
+
+  h1.chapter-title {
+    font-size: 2rem;
+    border-bottom: 2px solid var(--gold);
+    padding-bottom: 8px;
+    margin-bottom: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  h2 {
+    font-size: 1.45rem;
+    margin: 20px 0 10px;
+    color: #1f4f40;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  h3 {
+    font-size: 1.18rem;
+    margin: 14px 0 6px;
+    color: #3d3126;
+  }
+
+  .ar-inline {
+    font-family: 'Amiri', serif;
+    direction: rtl;
+    unicode-bidi: isolate;
+    font-size: 1.18em;
+    color: #1a4739;
+    font-weight: 700;
+  }
+
+  .ar-verse {
+    font-family: 'Amiri', serif;
+    direction: rtl;
+    unicode-bidi: isolate;
+    font-size: 1.22em;
+    color: #6b4c17;
+    font-weight: 700;
+  }
+
+  p {
+    font-size: 0.96rem;
+    line-height: 1.72;
+    margin-bottom: 12px;
+    text-align: justify;
+  }
+
+  ul, ol {
+    margin: 8px 0 14px 22px;
+    font-size: 0.95rem;
+    line-height: 1.68;
+  }
+
+  li {
+    margin-bottom: 7px;
+  }
+
+  /* Blockquote / Callout */
+  blockquote {
+    background: var(--gold-light);
+    border-left: 4px solid var(--gold);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+    font-size: 0.93rem;
+    line-height: 1.65;
+  }
+
+  blockquote ul {
+    margin-top: 6px;
+    margin-bottom: 4px;
+  }
+
+  /* TOC styling */
+  .toc-list {
+    list-style: none;
+    margin: 10px 0 0 0;
+    padding: 0;
+  }
+
+  .toc-list li {
+    border-bottom: 1px dashed var(--border-soft);
+    padding: 8px 4px;
+    font-size: 0.91rem;
+    line-height: 1.5;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .toc-list li .toc-ar {
+    font-family: 'Amiri', serif;
+    direction: rtl;
+    text-align: right;
+    color: var(--accent);
+    font-size: 1.05rem;
+  }
+
+  .toc-note {
+    font-size: 0.8rem;
+    color: var(--gold);
+    font-style: italic;
+  }
+
+  /* Table */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 0.94rem;
+  }
+
+  th, td {
+    border: 1px solid var(--border-soft);
+    padding: 10px 14px;
+    text-align: left;
+  }
+
+  th {
+    background: var(--accent);
+    color: #fff;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem;
+    letter-spacing: 0.3px;
+  }
+
+  tr:nth-child(even) td {
+    background: var(--accent-light);
+  }
+
+  /* Diagram Box */
+  .diagram-box {
+    background: #fcfaf4;
+    border: 1.5px solid var(--accent);
+    border-radius: 10px;
+    padding: 16px 14px;
+    margin: 14px 0;
+    text-align: center;
+  }
+
+  .diagram-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  .diagram-flow {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+    font-size: 0.86rem;
+  }
+
+  .diagram-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .node {
+    background: var(--accent);
+    color: #fff;
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-weight: 600;
+    min-width: 135px;
+  }
+
+  .node-gold {
+    background: var(--gold);
+    color: #fff;
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-weight: 600;
+    min-width: 135px;
+  }
+
+  .arrow-label {
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+    background: var(--gold-light);
+    border: 1px solid var(--border-soft);
+    padding: 4px 8px;
+    border-radius: 5px;
+  }
+
+  /* Bottom Navigation */
+  .bottom-nav {
+    width: 100%;
+    max-width: 780px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 16px;
+    gap: 10px;
+  }
+
+  .nav-hint {
+    font-size: 0.8rem;
+    color: #c6b8a2;
+    text-align: center;
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .page {
+      padding: 20px 16px 40px;
+    }
+    .page-inner {
+      padding: 18px 16px;
+    }
+    .cover-title {
+      font-size: 2rem;
+    }
+    .cover-ar {
+      font-size: 1.8rem;
+    }
+    h1.chapter-title {
+      font-size: 1.55rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="toolbar-title">
+      <span>📖</span>
+      <span>E-Book — La Vente en Islam</span>
+    </div>
+    <div class="toolbar-controls">
+      <button class="btn" id="soundToggle" title="Activer/Désactiver le son du papier">
+        🔊 Son : Activé
+      </button>
+      <button class="btn" id="tocBtn">📑 Sommaire</button>
+      <button class="btn" id="prevTop">▲ Page préc.</button>
+      <span class="page-indicator" id="pageIndicator">1 / 10</span>
+      <button class="btn" id="nextTop">▼ Page suiv.</button>
+    </div>
+  </div>
+
+  <!-- Book Stage -->
+  <div class="book-stage">
+    <div class="book-shell">
+      <div class="vertical-spine">
+        <div class="spine-ring"></div>
+        <div class="spine-ring"></div>
+        <div class="spine-ring"></div>
+        <div class="spine-ring"></div>
+        <div class="spine-ring"></div>
+        <div class="spine-ring"></div>
+        <div class="spine-ring"></div>
+        <div class="spine-ring"></div>
+        <div class="spine-ring"></div>
+      </div>
+
+      <div class="pages-container" id="pagesContainer">
+
+        <!-- PAGE 1: COVER -->
+        <section class="page cover-page active" data-page="1">
+          <div class="cover-frame">
+            <div class="cover-ornament">✦ ❖ ✦</div>
+            <div class="cover-ar">البيعُ وأركانُه وحكمُه وشروطُه</div>
+            <h1 class="cover-title">La Vente &amp; les Transactions<br>en Jurisprudence Islamique</h1>
+            <p class="cover-subtitle">
+              E-Book interactif à ouverture verticale avec effet sonore de page papier.<br>
+              Définition, piliers, statut juridique, conditions, ventes interdites, <em>'îna</em>, <em>tawarruq</em> et activités.
+            </p>
+            <button class="cover-btn" id="openBookBtn">Ouvrir le livre ▼</button>
+          </div>
+          <div class="page-footer" style="color:#d8c8a9;">Page 1</div>
+        </section>
+
+        <!-- PAGE 2: TABLE DES MATIÈRES -->
+        <section class="page" data-page="2">
+          <div class="page-inner">
+            <h1 class="chapter-title">
+              <span>Table des matières</span>
+              <span class="ar-inline">المحتويات</span>
+            </h1>
+            <ul class="toc-list">
+              <li>
+                <span>• La vente : ses piliers, son statut juridique et ses conditions <span class="toc-note">— annotations manuscrites : 9, 10, 11</span></span>
+                <span class="toc-ar">البيعُ وأركانُه وحكمُه وشروطُه</span>
+              </li>
+              <li>
+                <span>• Les ventes interdites et le droit d'option (khiyâr) dans la vente <span class="toc-note">— annotations manuscrites : 13, 16</span></span>
+                <span class="toc-ar">البيوعُ المنهيُّ عنها، والخيارُ في البيعِ</span>
+              </li>
+              <li>
+                <span>• La location (ijâra) : ses piliers, son statut juridique, ses conditions et ses types</span>
+                <span class="toc-ar">الإجارةُ وأركانُها وحكمُها وشروطُها وأنواعُها</span>
+              </li>
+              <li>
+                <span>• Les principes fondamentaux autour desquels s'articule l'interdiction dans les transactions</span>
+                <span class="toc-ar">الأصولُ التي يدورُ عليها التحريمُ في المعاملات</span>
+              </li>
+              <li>
+                <span>• L'usure / l'intérêt (ribâ) : son statut juridique, ses catégories, sa cause ('illa) et le change (sarf)</span>
+                <span class="toc-ar">الرِّبا وحكمُه وأقسامُه وعِلّتُه والصَّرفُ</span>
+              </li>
+              <li>
+                <span>• La fraude (ghishsh), l'aléa (gharar) et leurs formes contemporaines</span>
+                <span class="toc-ar">الغِشُّ، والغَرَر، وصورُهما المعاصرةُ</span>
+              </li>
+              <li>
+                <span>• La vente d'actions, d'obligations et de cartes de crédit, la location-vente (ijâra muntahiya bi-l-tamlîk) et l'assurance</span>
+                <span class="toc-ar">بَيعُ الأَسْهُم والسَّنَداتِ وبطاقاتِ الائتمانِ والإجارةِ المنتهيةِ بالتَّمليكِ والتَّأمينِ</span>
+              </li>
+              <li>
+                <span>• Le mariage : son statut juridique, son contrat, ses conditions, les empêchements au mariage et les mariages interdits</span>
+                <span class="toc-ar">النِّكاحُ وحكمُه وعقدُه وشروطُه والمحرّماتُ في النّكاح، والنّكاحُ المنهيُّ عنه</span>
+              </li>
+              <li>
+                <span>• Le divorce : son statut juridique, sa formule et ses catégories</span>
+                <span class="toc-ar">الطّلاقُ وحكمُه، وصيغتُه، وأقسامُه</span>
+              </li>
+              <li>
+                <span>• Les serments, les vœux et leurs statuts juridiques</span>
+                <span class="toc-ar">الأيمانُ والنُّذور وأحكامُهما</span>
+              </li>
+              <li>
+                <span>• Les aliments : le principe de base à leur sujet et leurs catégories</span>
+                <span class="toc-ar">الأطعمةُ، والأصل فيها، وأقسامُها</span>
+              </li>
+            </ul>
+          </div>
+          <div class="page-footer">Page 2</div>
+        </section>
+
+        <!-- PAGE 3: LA VENTE - INTRO & DÉFINITION -->
+        <section class="page" data-page="3">
+          <div class="page-inner">
+            <h1 class="chapter-title">
+              <span>La vente</span>
+              <span class="ar-inline">البيع</span>
+            </h1>
+            <p>
+              Un musulman n'est pratiquement jamais exempt du besoin de recourir à la vente et à l'achat ; c'est pourquoi il incombe à quiconque a un lien avec le marché d'apprendre les règles de la vente et de l'achat. En effet, de nombreuses infractions ne se produisent qu'en raison de l'ignorance des règles de la Loi religieuse (<em>Sharî'a</em>) en la matière. Les califes obligeaient d'ailleurs les gens à s'instruire dans la jurisprudence de la vente. L'islam a apporté dans ce domaine un ensemble de règles et d'convenances/bonnes pratiques qui préservent l'intérêt général et éloignent l'être humain de l'aléa (<em>gharar</em>), des jeux de hasard (<em>maysir</em>), de l'usure/intérêt (<em>ribâ</em>) ou d'autres interdits.
+            </p>
+
+            <h2>
+              <span>Définition de la vente</span>
+              <span class="ar-inline">تعريف البيع</span>
+            </h2>
+            <ul>
+              <li><strong>Au sens linguistique :</strong> C'est le fait de prendre quelque chose et de donner quelque chose ; le terme est ainsi dérivé de <em>al-bâ'</em> (la brasse/l'empan), car chacun des deux contractants tend sa brasse vers l'autre.</li>
+              <li><strong>Au sens terminologique (juridique) :</strong> C'est l'échange d'un bien (<em>mâl</em>) contre un bien (<em>mâl</em>), à titre de transfert de propriété et d'appropriation.</li>
+              <li><strong>Le bien (<em>al-mâl</em>) :</strong> C'est tout ce que l'être humain acquiert et détient, qu'il s'agisse d'un corps matériel (<em>'ayn</em>) ou d'un usufruit/avantage (<em>manfa'a</em>) : comme l'or, l'argent, la monnaie, un animal ou une plante. Entrent dans sa définition les utilités de la chose, telles que la monture/le transport, l'habillement et le logement.</li>
+            </ul>
+
+            <blockquote>
+              <strong>À partir de la réalité de cette définition, il ressort ce qui suit :</strong>
+              <ul>
+                <li>Que la vente implique deux parties entre lesquelles s'opère l'échange.</li>
+                <li>Que cet échange porte sur un bien (<em>mâl</em>), ou sur ce qui en tient lieu juridiquement, à savoir l'usufruit (<em>al-manfa'a</em>).</li>
+                <li>Que ce qui n'est pas un bien ou n'a pas le statut juridique d'un bien ne peut pas faire l'objet d'une vente valide.</li>
+                <li>La permanence de l'effet de cet échange, en ce que chacune des deux parties possède ce sur quoi a porté le contrat d'une propriété perpétuelle.</li>
+              </ul>
+            </blockquote>
+          </div>
+          <div class="page-footer">Page 3</div>
+        </section>
+
+        <!-- PAGE 4: LES PILIERS DE LA VENTE -->
+        <section class="page" data-page="4">
+          <div class="page-inner">
+            <h2>
+              <span>Les piliers de la vente</span>
+              <span class="ar-inline">أركان البيع</span>
+            </h2>
+            <p>Les piliers de la vente sont au nombre de trois :</p>
+            <table>
+              <thead>
+                <tr>
+                  <th>Pilier (<span style="font-family:'Amiri',serif;">الركن</span>)</th>
+                  <th>Équivalent arabe</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>La formule contractuelle</td>
+                  <td class="ar-inline" style="text-align:right;">الصّيغة</td>
+                </tr>
+                <tr>
+                  <td>Les deux contractants</td>
+                  <td class="ar-inline" style="text-align:right;">المتعاقدان</td>
+                </tr>
+                <tr>
+                  <td>L'objet du contrat</td>
+                  <td class="ar-inline" style="text-align:right;">محلّ العقد</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <ul>
+              <li>
+                <strong>Premier pilier : la formule (<em>as-sîgha</em>).</strong> Elle est soit verbale (par parole), soit factuelle (par acte).<br>
+                La formule verbale comporte deux composantes :
+                <ul>
+                  <li><strong>a. L'offre (<em>al-îjâb</em>) :</strong> C'est la parole émanant du vendeur, par exemple qu'il dise : « J'ai vendu ».</li>
+                  <li><strong>b. L'acceptation (<em>al-qabûl</em>) :</strong> C'est la parole émanant de l'acheteur, par exemple qu'il dise : « J'ai acheté ».</li>
+                </ul>
+                Cela est fréquent dans les ventes de grande valeur, comme la vente de biens immobiliers, de voitures et autres biens similaires.<br>
+                Quant à la <strong>formule factuelle (<em>al-fi'liyya</em>)</strong>, ce que l'on entend par là est la remise mutuelle (<em>al-mu'âṭâh</em>) : le vendeur remet une marchandise et l'acheteur lui remet son prix connu, sans prononciation de paroles. Cet acte émanant des deux parties tient lieu d'offre et d'acceptation. Cela est fréquent dans les magasins à prix fixes ou pour les marchandises sur lesquelles les prix ont été apposés et analogues.
+              </li>
+              <li><strong>Deuxième pilier (<em>ar-rukn ath-thânî</em>) :</strong> les deux contractants — le vendeur et l'acheteur.</li>
+              <li><strong>Troisième pilier (<em>ar-rukn ath-thâlith</em>) :</strong> l'objet du contrat — ce sur quoi porte la transaction contractuelle, c'est-à-dire le prix et la marchandise vendue.</li>
+            </ul>
+
+            <blockquote>
+              <strong>Différence entre l'objet du contrat (<em>maḥall al-'aqd</em>) et la séance contractuelle (<em>majlis al-'aqd</em>) :</strong>
+              <ul>
+                <li>L'objet du contrat est ce sur quoi porte la transaction, comme une voiture, une maison, du pain et autres.</li>
+                <li>La séance contractuelle est le lieu dans lequel se déroule la transaction.</li>
+              </ul>
+            </blockquote>
+          </div>
+          <div class="page-footer">Page 4</div>
+        </section>
+
+        <!-- PAGE 5: STATUT JURIDIQUE DE LA VENTE -->
+        <section class="page" data-page="5">
+          <div class="page-inner">
+            <h2>
+              <span>Statut juridique de la vente</span>
+              <span class="ar-inline">حكم البيع</span>
+            </h2>
+            <p>La vente est licite (<em>jâ'iz</em>) selon le Coran, la Sunna et le consensus (<em>al-ijmâ'</em>) :</p>
+            <ul>
+              <li>
+                Allah — Exalté soit-Il — a dit :
+                <span class="ar-verse">﴿ وَأَحَلَّ اللَّهُ الْبَيْعَ ﴾ [البقرة: ٢٧٥]</span>
+                — « Et Allah a rendu licite la vente » (Sourate Al-Baqara, 2:275).
+              </li>
+              <li>
+                Le Prophète ﷺ a dit :
+                « <span class="ar-verse">الْبَيِّعَانِ بِالْخِيَارِ مَا لَمْ يَتَفَرَّقَا، فَإِنْ صَدَقَا وَبَيَّنَا بُورِكَ لَهُمَا فِي بَيْعِهِمَا، وَإِنْ كَتَمَا وَكَذَبَا مُحِقَتْ بَرَكَةُ بَيْعِهِمَا</span> » متفق عليه
+                — « Les deux contractants ont le droit d'option tant qu'ils ne se sont pas séparés. S'ils ont dit vrai et clarifié [l'état de la marchandise], leur vente sera bénie ; mais s'ils ont dissimulé et menti, la bénédiction de leur vente sera effacée » (rapporté par Al-Bukhârî et Muslim).
+              </li>
+              <li>Le Prophète ﷺ n'a cessé de vendre et d'acheter jusqu'à ce qu'Allah — Exalté soit-Il — le rappelle à Lui.</li>
+              <li>Les savants ont unanimement reconnu cela dans son principe général ; Ibn Qudâma — qu'Allah lui fasse miséricorde — a dit : « Les musulmans sont unanimes sur la licéité de la vente dans son principe général ».</li>
+              <li>De plus, la sagesse l'exige : car le besoin de l'être humain peut concerner ce qui se trouve entre les mains de son prochain, et celui-ci ne le cède pas sans contrepartie ; il n'y a donc d'autre voie pour cela que la vente. Autoriser la vente réalise ainsi l'intérêt des deux parties et facilite leurs affaires.</li>
+            </ul>
+          </div>
+          <div class="page-footer">Page 5</div>
+        </section>
+
+        <!-- PAGE 6: CONDITIONS DE VALIDITÉ (SUITE) -->
+        <section class="page" data-page="6">
+          <div class="page-inner">
+            <h2>
+              <span>Conditions de validité de la vente (suite)</span>
+              <span class="ar-inline">شروط البيع</span>
+            </h2>
+            <p>
+              En raison de la parole du Prophète ﷺ :
+              « <span class="ar-verse">إِنَّ اللَّهَ وَرَسُولَهُ حَرَّمَ بَيْعَ الْخَمْرِ وَالْمَيْتَةِ وَالْخِنْزِيرِ وَالْأَصْنَامِ</span> »
+              — « Certes, Allah et Son Messager ont interdit la vente du vin (alcool), de la bête morte naturellement, du porc et des idoles ». On lui dit alors : « Ô Messager d'Allah, que dis-tu des graisses des bêtes mortes ? Car on en enduit les bateaux, on en oint les peaux et les gens s'en éclairent ». Il répondit : « Non, c'est interdit ». Puis le Messager d'Allah ﷺ ajouta à ce sujet :
+              « <span class="ar-verse">قَاتَلَ اللَّهُ الْيَهُودَ إِنَّ اللَّهَ لَمَّا حَرَّمَ شُحُومَهَا جَمَلُوهُ، ثُمَّ بَاعُوهُ، فَأَكَلُوا ثَمَنَهُ</span> » (متفق عليه)
+              — « Qu'Allah maudisse les Juifs ! Lorsque Allah leur eut interdit leurs graisses, ils les ont fondues, puis les ont vendues et en ont consommé le prix » (rapporté par al-Bukhârî et Muslim).
+            </p>
+            <p>
+              Et en raison de la parole du Prophète ﷺ :
+              « <span class="ar-verse">إِنَّ اللَّهَ عَزَّ وَجَلَّ إِذَا حَرَّمَ أَكْلَ شَيْءٍ حَرَّمَ ثَمَنَهُ</span> » (أخرجه أحمد، وصححه الألباني)
+              — « Certes, lorsqu'Allah — Puissant et Majestueux — interdit la consommation d'une chose, Il en interdit le prix » (rapporté par Aḥmad et authentifié par al-Albânî).
+            </p>
+
+            <blockquote>
+              <strong>Question :</strong> Quel est le statut juridique de la vente de vêtements moulants ou de sous-vêtements, ou encore de parfums et de produits de maquillage destinés aux femmes, alors que certaines personnes peuvent en faire un usage illicite ?<br>
+              <strong>Réponse :</strong> Il n'y a pas d'inconvénient à cela ; car le principe de base dans toutes les ventes est la licéité (<em>al-ḥill</em>), sauf ce pour quoi une preuve établit l'interdiction. L'utilisation de ces choses de manière illicite relève d'une exception au principe, et il n'y a pas lieu d'interroger l'acheteur sur la manière dont il compte utiliser un produit licite.
+            </blockquote>
+
+            <h3>4. Que la marchandise vendue appartienne au vendeur, ou qu'il soit autorisé à la vendre au moment du contrat</h3>
+            <p>
+              En raison de la parole du Prophète ﷺ :
+              « <span class="ar-verse">لَا تَبِعْ مَا لَيْسَ عِنْدَكَ</span> » (أخرجه أبوداود والترمذي، وصححه الألباني)
+              — « Ne vends pas ce qui n'est pas en ta possession » (rapporté par Abû Dâwûd et at-Tirmidhî, et authentifié par al-Albânî).
+            </p>
+            <blockquote>
+              Si quelqu'un vend ce qu'il ne possède pas, ou ce pour quoi il n'a pas reçu d'autorisation, la vente dans ce cas reste suspendue à l'agrément du propriétaire : si le propriétaire l'approuve, la vente est exécutée ; sinon, elle est nulle.
+            </blockquote>
+
+            <h3>5. Que la marchandise vendue soit connue par constatation visuelle ou par une description qui lève l'ambiguïté (<em>al-gharar</em>)</h3>
+            <p>Car le Messager d'Allah ﷺ a interdit la vente comportant de l'ambiguïté/aléa (<em>bay' al-gharar</em>) (<span class="ar-inline">أخرجه مسلم</span>).</p>
+
+            <h3>6. Que le prix soit connu, et cela par la fixation du tarif de la marchandise vendue</h3>
+            <p>Car l'ignorance du prix constitue un aléa (<em>gharar</em>), et l'aléa est interdit.</p>
+
+            <h3>7. Que la marchandise vendue puisse être remise (livrée)</h3>
+            <p>Il n'est donc pas valide de vendre un chameau égaré, un oiseau en plein vol ou des cas similaires, car cela s'apparente à l'inexistant et entre dans la vente comportant de l'aléa (<em>bay' al-gharar</em>), qui est interdite ; en effet, l'acheteur risque de payer le prix sans en tirer profit.</p>
+          </div>
+          <div class="page-footer">Page 6</div>
+        </section>
+
+        <!-- PAGE 7: LES VENTES INTERDITES -->
+        <section class="page" data-page="7">
+          <div class="page-inner">
+            <h1 class="chapter-title">
+              <span>Les ventes interdites</span>
+              <span class="ar-inline">البيوع المنهيّ عنها</span>
+            </h1>
+            <p>
+              Le principe de base dans les ventes est la licéité, en raison de la parole d'Allah — Exalté soit-Il :
+              <span class="ar-verse">﴿ وَأَحَلَّ اللَّهُ الْبَيْعَ ﴾ [البقرة: ٢٧٥]</span>
+              — « Et Allah a rendu licite la vente » (Sourate Al-Baqara, 2:275). Toutefois, le Législateur sage a interdit certaines ventes pour des sagesses éminentes. Parmi ces ventes :
+            </p>
+            <ul>
+              <li>
+                <strong>La vente et l'achat après le deuxième appel à la prière (<em>adhân</em>) du vendredi</strong> pour celui à qui la prière du vendredi incombe. En raison de la parole d'Allah — Exalté soit-Il :
+                <span class="ar-verse">﴿ يَا أَيُّهَا الَّذِينَ آمَنُوا إِذَا نُودِيَ لِلصَّلَاةِ مِنْ يَوْمِ الْجُمُعَةِ فَاسْعَوْا إِلَى ذِكْرِ اللَّهِ وَذَرُوا الْبَيْعَ ﴾ [الجمعة: ٩]</span>
+                — « Ô vous qui croyez ! Quand on appelle à la prière du jour du vendredi, accourez vers l'évocation d'Allah et laissez le commerce » (Sourate Al-Jumu'a, 62:9).
+              </li>
+              <li>
+                <strong>La vente de choses à celui qui en fera un usage illicite</strong>, comme la vente d'armes en temps de troubles (<em>fitna</em>), ou la vente de raisin à celui qui en fera du vin. En raison de la parole d'Allah — Exalté soit-Il :
+                <span class="ar-verse">﴿ وَتَعَاوَنُوا عَلَى الْبِرِّ وَالتَّقْوَى وَلَا تَعَاوَنُوا عَلَى الْإِثْمِ وَالْعُدْوَانِ ﴾ [المائدة: ٢]</span>
+                — « Entraidez-vous dans l'accomplissement des bonnes œuvres et de la piété, et ne vous entraidez pas dans le péché et l'agression » (Sourate Al-Mâ'ida, 5:2).
+              </li>
+              <li>
+                <strong>La surenchère / le fait qu'un musulman vende par-dessus la vente de son frère, ou achète par-dessus l'achat de son frère.</strong> En raison de la parole du Prophète ﷺ :
+                « <span class="ar-verse">لَا يَبِعْ بَعْضُكُمْ عَلَى بَيْعِ بَعْضٍ</span> » (متفق عليه)
+                — « Que l'un de vous ne vende pas par-dessus la vente de son frère » (rapporté par al-Bukhârî et Muslim).
+              </li>
+            </ul>
+
+            <blockquote>
+              <strong>Précision :</strong> La forme interdite est celle qui intervient après la conclusion de l'affaire et l'achèvement de la vente ; par exemple, lorsque les deux contractants se sont mis d'accord sur le prix d'une marchandise, un tiers intervient et dit à l'acheteur : « Je te vends l'équivalent de cette marchandise à un prix inférieur à celui-ci ». Il en va de même pour l'achat, lorsque l'offre vient d'un tiers envers le vendeur, qui lui dit : « Je t'achète cette marchandise pour plus cher ».
+            </blockquote>
+            <p>
+              Quant au fait d'agir ainsi avant la conclusion de la vente, il n'y a pas d'inconvénient à ce que l'un élève ce prix ou que l'autre le baisse, comme cela se pratique dans les boutiques.
+            </p>
+          </div>
+          <div class="page-footer">Page 7</div>
+        </section>
+
+        <!-- PAGE 8: LA VENTE DE 'ÎNA & DE TAWARRUQ -->
+        <section class="page" data-page="8">
+          <div class="page-inner">
+            <h2>
+              <span>La vente de <em>'îna</em></span>
+              <span class="ar-inline">بيع العينة</span>
+            </h2>
+            <p>
+              En raison de la parole du Prophète ﷺ :
+              « <span class="ar-verse">إِذَا تَبَايَعْتُمْ بِالْعِينَةِ، وَأَخَذْتُمْ أَذْنَابَ الْبَقَرِ، وَرَضِيتُمْ بِالزَّرْعِ، وَتَرَكْتُمُ الْجِهَادَ، سَلَّطَ اللَّهُ عَلَيْكُمْ ذُلًّا لَا يَنْزِعُهُ حَتَّى تَرْجِعُوا إِلَى دِينِكُمْ</span> » (أخرجه أبو داود، وصححه الألباني)
+              — « Lorsque vous pratiquerez la vente de <em>'îna</em>, que vous saisirez les queues des vaches, que vous vous contenterez de l'agriculture et que vous délaisserez le <em>jihâd</em>, Allah fera peser sur vous une humiliation qu'Il ne vous ôtera pas tant que vous ne reviendrez pas à votre religion » (rapporté par Abû Dâwûd et authentifié par al-Albânî).
+            </p>
+            <p>
+              La forme de la vente de <em>'îna</em> consiste en ce qu'une personne vende une marchandise à une autre à un prix payable à terme (par exemple pour une durée de six mois), de sorte qu'une dette s'établit à la charge de l'acheteur ; puis le vendeur lui-même la lui rachète en nature pour un prix moindre payé comptant. Ainsi, une somme à terme s'établit à la charge de l'acheteur, alors qu'il n'a reçu comptant qu'un montant inférieur : c'est comme s'il avait emprunté la somme en espèces contre un montant supérieur à terme, la marchandise n'étant qu'une apparence et un stratagème qui n'est nullement recherché en soi. De ce fait, la <em>'îna</em> constitue un subterfuge pour contourner l'interdiction du prêt usuraire (<em>al-qarḍ ar-ribawî</em>).
+            </p>
+
+            <div class="diagram-box">
+              <div class="diagram-title">Schéma : La vente de <em>'îna</em> (<span class="ar-inline">بيع العينة</span>)</div>
+              <div class="diagram-flow">
+                <div class="diagram-row">
+                  <div class="node">Vendeur / Bailleur</div>
+                  <div class="arrow-label">1. Vend la voiture à crédit : 100 000 riyals ──▶</div>
+                  <div class="node-gold">Acheteur / Emprunteur</div>
+                </div>
+                <div class="diagram-row">
+                  <div class="node">Vendeur / Bailleur</div>
+                  <div class="arrow-label">◀── 2. Rachète la même voiture comptant : 80 000 riyals</div>
+                  <div class="node-gold">Acheteur / Emprunteur</div>
+                </div>
+              </div>
+            </div>
+
+            <blockquote>
+              <strong>Exemple :</strong> Zayd a acheté à 'Amr sa montre pour 1 000 riyals payables à terme sur six mois et a pris possession de la montre ; puis Zayd l'a revendue à 'Amr une nouvelle fois pour 800 riyals comptant séance tenante. Il s'est donc retrouvé avec 800 riyals en main et une dette de 1 000 riyals à sa charge, la montre n'ayant été qu'un stratagème pour un prêt usuraire.
+            </blockquote>
+            <p>
+              Elle a été appelée <em>'îna</em> parce que l'acheteur prend à la place de la marchandise une liquidité (<em>'ayn</em>), et <em>al-'ayn</em> désigne le numéraire.
+            </p>
+
+            <h2>
+              <span>La vente de <em>tawarruq</em></span>
+              <span class="ar-inline">بيع التّوَرُّق</span>
+            </h2>
+            <p>
+              Parmi les transactions permises figure la vente de <em>tawarruq</em>, qui n'entre pas dans la <em>'îna</em> interdite.<br>
+              Sa forme consiste en ce qu'une personne achète une marchandise à crédit à un vendeur, puis la revende à une autre personne au comptant dans le but d'obtenir des liquidités, sans concertation préalable (<em>tawâṭu'</em>) avec le premier vendeur.<br>
+              Elle est licite en cas de besoin, lorsqu'on ne trouve personne pour accorder un prêt bienveillant (<em>qarḍ ḥasan</em>).
+            </p>
+
+            <div class="diagram-box">
+              <div class="diagram-title">Schéma : La vente de <em>tawarruq</em> (<span class="ar-inline">بيع التّوَرُّق</span>)</div>
+              <div class="diagram-flow">
+                <div class="diagram-row">
+                  <div class="node">Premier vendeur</div>
+                  <div class="arrow-label">1. Vend la voiture à crédit : 100 000 riyals ──▶</div>
+                  <div class="node-gold">Al-Mutawarriq</div>
+                </div>
+                <div class="diagram-row">
+                  <div class="node">Autre personne</div>
+                  <div class="arrow-label">◀── 2. Vend la voiture comptant : 80 000 riyals</div>
+                  <div class="node-gold">Al-Mutawarriq</div>
+                </div>
+              </div>
+            </div>
+            <p>
+              Elle a été nommée <em>tawarruq</em> d'après <em>al-wariq</em> (l'argent métal/monnaie), car l'acheteur ne désirait pas la marchandise en soi, mais voulait seulement la convertir en liquidités.
+            </p>
+          </div>
+          <div class="page-footer">Page 8</div>
+        </section>
+
+        <!-- PAGE 9: VENTE DES FRUITS & NAJSH -->
+        <section class="page" data-page="9">
+          <div class="page-inner">
+            <h2>
+              <span>Autres ventes interdites</span>
+              <span class="ar-inline">بيوع منهي عنها</span>
+            </h2>
+            <ul>
+              <li>
+                <strong>La vente des fruits avant l'apparition de leur maturité / bon état (<em>bay' ath-thimâr qabla baduwwi ṣalâḥihâ</em>) :</strong> selon le hadith d'Ibn 'Umar — qu'Allah soit satisfait de lui et de son père —, le Messager d'Allah ﷺ a interdit la vente des fruits jusqu'à ce que leur maturité apparaisse ; il a interdit cela au vendeur et à l'acheteur (<span class="ar-inline">متفق عليه</span>).
+                <br>
+                « <span class="ar-verse">نَهَى عَنْ بَيْعِ الثِّمَارِ حَتَّى يَبْدُوَ صَلَاحُهَا، نَهَى الْبَائِعَ وَالْمُبْتَاعَ</span> » (متفق عليه) — « Il a interdit la vente des fruits jusqu'à ce que leur maturité apparaisse ; il a interdit cela au vendeur et à l'acheteur » (rapporté par al-Bukhârî et Muslim).
+                <br>
+                L'apparition de leur maturité se reconnaît : pour les fruits des palmiers, par leur rougissement ou leur jaunissement ; et pour les céréales, par le fait qu'elles sèchent et durcissent ; et ainsi de suite pour le reste des fruits.
+              </li>
+              <li>
+                <strong>La surenchère fictive / le <em>najsh</em> :</strong> c'est le fait qu'une personne fasse monter le prix d'une marchandise proposée à la vente sans vouloir l'acheter, mais uniquement pour tromper autrui à son sujet, l'y inciter et en faire augmenter le prix. Or, le Prophète ﷺ a interdit le <em>najsh</em> (<span class="ar-inline">متفق عليه</span>).
+              </li>
+            </ul>
+          </div>
+          <div class="page-footer">Page 9</div>
+        </section>
+
+        <!-- PAGE 10: ACTIVITÉ -->
+        <section class="page" data-page="10">
+          <div class="page-inner">
+            <h1 class="chapter-title">
+              <span>Activité</span>
+              <span class="ar-inline">نشاط</span>
+            </h1>
+            <ol>
+              <li>Définis la vente aux plans linguistique et terminologique, en précisant les éléments qui découlent de la définition.</li>
+              <li>Les savants ont divergé au sujet de la vente par remise mutuelle (<em>al-mu'âṭâh</em>) ; mentionne l'avis prépondérant avec justification, en t'aidant de sources externes.</li>
+              <li>Allah — Exalté soit-Il — a dit : <span class="ar-verse">﴿ وَأَحَلَّ اللَّهُ الْبَيْعَ وَحَرَّمَ الرِّبَا ﴾</span> — « Et Allah a rendu licite la vente et interdit l'usure/l'intérêt » : pourquoi Allah a-t-Il réuni la vente et le <em>ribâ</em> dans ce verset ? Fais appel à ta réflexion.</li>
+              <li>Parmi les conditions de la vente : (« que la marchandise soit d'une utilité permise ») ; explique cette expression.</li>
+              <li>Qu'est-ce que la vente de <em>'îna</em> ? Et quel est le motif de son interdiction ?</li>
+              <li>Mentionne la divergence au sujet de la vente de <em>tawarruq</em>, en précisant l'avis prépondérant, à l'aide de sources externes.</li>
+              <li>Quelle est la cause (<em>al-'illa</em>) de l'interdiction de vendre les fruits avant l'apparition de leur maturité ? Aide-toi de sources externes.</li>
+            </ol>
+          </div>
+          <div class="page-footer">Page 10 — Fin</div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <div class="bottom-nav">
+    <button class="btn" id="prevBottom">▲ Page précédente</button>
+    <div class="nav-hint">
+      Astuce : utilisez les flèches <strong>↑ / ↓</strong> du clavier ou cliquez pour tourner les pages verticalement.
+    </div>
+    <button class="btn" id="nextBottom">Page suivante ▼</button>
+  </div>
+
+<script>
+  // Web Audio API: Realistic Paper Page Turn Sound
+  let soundEnabled = true;
+  let audioCtx = null;
+
+  function playPaperSound() {
+    if (!soundEnabled) return;
+    try {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      const duration = 0.28;
+      const sampleRate = audioCtx.sampleRate;
+      const bufferSize = Math.floor(sampleRate * duration);
+      const buffer = audioCtx.createBuffer(1, bufferSize, sampleRate);
+      const data = buffer.getChannelData(0);
+
+      for (let i = 0; i < bufferSize; i++) {
+        const t = i / bufferSize;
+        const envelope = Math.sin(Math.PI * t) * Math.pow(1 - t, 0.7);
+        data[i] = (Math.random() * 2 - 1) * envelope * 0.45;
+      }
+
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+
+      const bandpass = audioCtx.createBiquadFilter();
+      bandpass.type = 'bandpass';
+      bandpass.frequency.setValueAtTime(1400, audioCtx.currentTime);
+      bandpass.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + duration);
+      bandpass.Q.value = 0.85;
+
+      const highpass = audioCtx.createBiquadFilter();
+      highpass.type = 'highpass';
+      highpass.frequency.value = 380;
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.01, audioCtx.currentTime);
+      gain.gain.linearRampToValueAtTime(0.35, audioCtx.currentTime + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+      noise.connect(bandpass);
+      bandpass.connect(highpass);
+      highpass.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      noise.start();
+    } catch (e) {
+      // Silently ignore audio errors
+    }
+  }
+
+  // Page Navigation Logic
+  const pages = Array.from(document.querySelectorAll('.page'));
+  const totalPages = pages.length;
+  let currentIndex = 0;
+
+  const pageIndicator = document.getElementById('pageIndicator');
+  const prevTop = document.getElementById('prevTop');
+  const nextTop = document.getElementById('nextTop');
+  const prevBottom = document.getElementById('prevBottom');
+  const nextBottom = document.getElementById('nextBottom');
+  const soundToggle = document.getElementById('soundToggle');
+  const tocBtn = document.getElementById('tocBtn');
+  const openBookBtn = document.getElementById('openBookBtn');
+
+  function updateView(playSound = false) {
+    pages.forEach((page, idx) => {
+      page.classList.remove('active', 'flipped-up');
+      if (idx === currentIndex) {
+        page.classList.add('active');
+        page.scrollTop = 0;
+      } else if (idx < currentIndex) {
+        page.classList.add('flipped-up');
+      }
+    });
+
+    pageIndicator.textContent = `${currentIndex + 1} / ${totalPages}`;
+    prevTop.disabled = currentIndex === 0;
+    prevBottom.disabled = currentIndex === 0;
+    nextTop.disabled = currentIndex === totalPages - 1;
+    nextBottom.disabled = currentIndex === totalPages - 1;
+
+    if (playSound) {
+      playPaperSound();
+    }
+  }
+
+  function goToPage(index) {
+    if (index < 0 || index >= totalPages || index === currentIndex) return;
+    currentIndex = index;
+    updateView(true);
+  }
+
+  prevTop.addEventListener('click', () => goToPage(currentIndex - 1));
+  prevBottom.addEventListener('click', () => goToPage(currentIndex - 1));
+  nextTop.addEventListener('click', () => goToPage(currentIndex + 1));
+  nextBottom.addEventListener('click', () => goToPage(currentIndex + 1));
+  tocBtn.addEventListener('click', () => goToPage(1));
+  openBookBtn.addEventListener('click', () => goToPage(1));
+
+  soundToggle.addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    soundToggle.textContent = soundEnabled ? '🔊 Son : Activé' : '🔇 Son : Coupé';
+    soundToggle.classList.toggle('btn-active', !soundEnabled);
+    if (soundEnabled) playPaperSound();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'PageDown') {
+      goToPage(currentIndex + 1);
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      goToPage(currentIndex - 1);
+    }
+  });
+
+  updateView(false);
+</script>
+</body>
+</html>
+"""
+
+filename = "ebook-la-vente-en-islam.html"
+with open(filename, "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print(f"Saved {filename} ({len(html_content)} bytes)")
